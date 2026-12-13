@@ -154,8 +154,8 @@ test('state debounce, TTL, bounded size, and corrupt-file recovery', async (t) =
 });
 
 const requestLimitMessages = [
-  'session_request_limit_exceeded', 'session_limit_exceeded', '100?????',
-  '????????????', 'You reached the limit of 100 requests', 'session has exceeded 100 requests',
+  'session_request_limit_exceeded', 'session_limit_exceeded', '100次请求上限',
+  '单会话已达到请求数量上限', 'You reached the limit of 100 requests', 'session has exceeded 100 requests',
 ];
 for (const message of requestLimitMessages) {
   test(`reactive session retry: ${message}`, async (t) => {
@@ -293,7 +293,7 @@ for (const user of [false, true]) {
 test('turn-limit patterns extract numeric limits, including Chinese', () => {
   assert.deepEqual(classifyError(400, { error: { code: 'session_turn_limit_exceeded', message: 'reached the limit of 100 model turns' } }),
     { kind: 'turn', user: false, limit: 100 });
-  assert.deepEqual(classifyError(400, { error: { message: '??????? 80' } }), { kind: 'turn', user: true, limit: 80 });
+  assert.deepEqual(classifyError(400, { error: { message: '用户轮次上限为 80' } }), { kind: 'turn', user: true, limit: 80 });
 });
 
 test('transient upstream errors recover with four bounded retries and preserve final status', async (t) => {

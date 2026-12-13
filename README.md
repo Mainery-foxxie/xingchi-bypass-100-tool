@@ -10,7 +10,7 @@ The proxy listens only on `127.0.0.1`. It forwards client credentials, retries s
 - An API client that can use `http://127.0.0.1:8787/v1`, such as OpenCode.
 - Internet access for upstream requests. Tests and the health check use local connections only.
 
-On GitHub, choose **Code ? Download ZIP** and extract it, or clone the repository. Open a terminal inside the folder containing `proxy.mjs` and `package.json`. No `npm install` or build step is needed.
+On GitHub, choose **Code → Download ZIP** and extract it, or clone the repository. Open a terminal inside the folder containing `proxy.mjs` and `package.json`. No `npm install` or build step is needed.
 
 ## Windows PowerShell
 
@@ -132,7 +132,7 @@ JSONC is supported by OpenCode, but the setup helper intentionally accepts JSON 
 - Folding defaults to 90 model items. Assistant messages, reasoning, and tool calls contribute to the count. Old history is converted to separate developer messages at fixed block boundaries; existing blocks remain byte-stable as history grows. Reasoning/call/output groups stay together, including parallel calls. The final atomic group stays live. User-turn limits are learned and folded independently after an error.
 - Folded text, tool arguments, outputs, and reasoning summaries remain in the request. Older images, audio, files, and video become placeholders; opaque encrypted reasoning becomes a placeholder too. Recent media remains intact. Folding changes the roles and representation of older history and does not reduce the token size of preserved text. An unusually large indivisible tool group can still exceed a turn limit.
 - Initial SSE frames are checked before committing the upstream status. Matching error frames can be retried. A valid `response.created`, `response.*` event, or Chat delta releases the buffered bytes immediately. After any valid frame or the 256 KiB peek cap, the stream is forwarded and cannot be replayed. Errors after that point must be handled by the client. Comments, CRLF framing, split frames, and UTF-8 are supported.
-- Transient `upstream_error` failures get four retries with 400?1,200 ms jitter. Network/socket timeouts get two retries. Turn-limit failures get two retries. Counts are independent and bounded, so mixed errors allow at most eleven attempts. Auth, billing, validation, and ordinary rate-limit responses pass through. Retrying a request before output can still cause duplicate upstream work or charges if the upstream already processed it.
+- Transient `upstream_error` failures get four retries with 400–1,200 ms jitter. Network/socket timeouts get two retries. Turn-limit failures get two retries. Counts are independent and bounded, so mixed errors allow at most eleven attempts. Auth, billing, validation, and ordinary rate-limit responses pass through. Retrying a request before output can still cause duplicate upstream work or charges if the upstream already processed it.
 - Per-attempt pre-output timeouts are 35/75/140/240 seconds below 150 KiB/600 KiB/1.5 MiB/above. Once output starts, a separate idle timer applies, allowing long active streams. Disconnecting the client cancels its upstream request and backoff.
 - Other paths and response bodies pass through. HTTP hop headers and stale compressed content lengths are removed, as required when proxying through native fetch. Redirects are returned without being followed by the proxy.
 

@@ -299,22 +299,22 @@ export function classifyError(status, value, sse = false) {
   if (sse && !detail.structured) return null;
   const text = `${detail.code} ${detail.message}`;
   const eligible = RETRY_STATUSES.has(status) || (sse && status === 200);
-  if (eligible && /(?:session[_ -])?(?:(?:model|user)[_ -])?turn[_ -]limit[_ -]exceeded|(?:model|user)[_ -]turns?.*(?:limit|exceed|maximum)|(?:limit|maximum|exceed).*\b(?:model |user )?turns?\b|(?:??|??|??).*?.*(?:??|??)/i.test(text)) {
+  if (eligible && /(?:session[_ -])?(?:(?:model|user)[_ -])?turn[_ -]limit[_ -]exceeded|(?:model|user)[_ -]turns?.*(?:limit|exceed|maximum)|(?:limit|maximum|exceed).*\b(?:model |user )?turns?\b|(?:模型|用户|会话).*轮.*(?:上限|限制)/i.test(text)) {
     const patterns = [
       /(?:limit|maximum|max)(?:\s+(?:of|is|number\s+of|allowed))?[\s:=]*(\d+)/i,
       /(\d+)\s*(?:(?:model|user)\s+)?turns?/i,
       /(?:model|user)?\s*turns?[^\d]{0,40}(\d+)/i,
-      /(?:??|??)[^\d]{0,12}(\d+)/,
-      /(\d+)\s*?/,
+      /(?:上限|限制)[^\d]{0,12}(\d+)/,
+      /(\d+)\s*轮/,
     ];
     let limit;
     for (const pattern of patterns) {
       const match = detail.message.match(pattern);
       if (match && Number(match[1]) > 0) { limit = Number(match[1]); break; }
     }
-    return { kind: 'turn', user: /user[_ -]turn|??/i.test(text), limit };
+    return { kind: 'turn', user: /user[_ -]turn|用户/i.test(text), limit };
   }
-  if (eligible && /session_request_limit_exceeded|session_limit_exceeded|?????|???[\s\S]*??[\s\S]*??|reached the limit of \d+ requests|session[\s\S]*exceeded[\s\S]*requests/i.test(text)) {
+  if (eligible && /session_request_limit_exceeded|session_limit_exceeded|次请求上限|单会话[\s\S]*请求[\s\S]*上限|reached the limit of \d+ requests|session[\s\S]*exceeded[\s\S]*requests/i.test(text)) {
     return { kind: 'session' };
   }
   if ((TRANSIENT_STATUSES.has(status) || (sse && status === 200)) &&
