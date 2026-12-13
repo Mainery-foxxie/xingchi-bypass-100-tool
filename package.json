@@ -1,0 +1,13 @@
+{
+  "name": "xingchi-local-proxy",
+  "version": "1.0.0",
+  "description": "Dependency-free local Xingchi API proxy for Windows PowerShell and Termux",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node proxy.mjs",
+    "test": "node --test proxy.test.mjs"
+  }
+}
